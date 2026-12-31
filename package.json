@@ -1,0 +1,37 @@
+{
+  "name": "vermes-arena",
+  "version": "1.0.2",
+  "private": true,
+  "description": "Snake Game / Vermes Arena - jogo .io de vermes (client-side) reconstruido a partir do APK 1.0.2",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/serve.mjs",
+    "check": "node scripts/check-layout.mjs",
+    "audit": "node scripts/scroll-audit.mjs",
+    "test:online": "node scripts/online-mock-test.mjs",
+    "test:online-ui": "node scripts/online-ui-test.mjs",
+    "test:chat": "node scripts/chat-ui-test.mjs",
+    "test:admin": "node scripts/admin-test.mjs",
+    "test:hud": "node scripts/hud-ui-test.mjs",
+    "test:lobby": "node scripts/lobby-ui-test.mjs",
+    "test:profile": "node scripts/profile-ui-test.mjs",
+    "test:play": "node scripts/play-test.mjs",
+    "test:engine": "node scripts/engine-test.mjs",
+    "test:v2": "node scripts/v2-test.mjs",
+    "test:v2:node": "node scripts/v2-node-test.mjs",
+    "test:v2:parity": "node scripts/v2-parity-test.mjs",
+    "test:v2:parity2": "node scripts/v2-parity2-test.mjs",
+    "test:collision": "node scripts/collision-test.mjs",
+    "test:webview": "node scripts/webview-collision-test.mjs",
+    "test:collision:stress": "node scripts/collision-stress.mjs",
+    "test:hybrid:hud": "node scripts/hybrid-hud-test.mjs",
+    "test:typing": "node scripts/typing-test.mjs",
+    "test:lb-badge": "node scripts/lb-badge-test.mjs",
+    "test:online:hybrid": "node scripts/online-hybrid-test.mjs",
+    "test:hybrid": "node scripts/hybrid-test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
