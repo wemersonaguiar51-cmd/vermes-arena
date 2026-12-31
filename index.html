@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#060d1c" />
+    <meta
+      name="description"
+      content="Baixe o Vermes Arena (Snake Game) para Android. Jogo de cobras com modo ONLINE multiplayer, skins, efeitos, chat global e painel ADM. Criado por Wemerson Aguiar."
+    />
+    <title>Baixar o Vermes Arena (Snake Game) — APK Android</title>
+    <meta property="og:title" content="Vermes Arena — baixe o APK" />
+    <meta
+      property="og:description"
+      content="Coma, cresça e seja o maior. Solo contra bots ou ONLINE com até 4 jogadores na mesma arena."
+    />
+    <meta property="og:image" content="./assets/landing/shot-game.webp" />
+    <link rel="icon" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+    <style>
+      :root {
+        --bg: #060d1c;
+        --panel: #0d1a33;
+        --panel-2: #0a1428;
+        --line: rgba(120, 200, 255, 0.24);
+        --text: #e8f2ff;
+        --muted: #9ab6d8;
+        --neon: #37e26b;
+        --neon-2: #4fe8ff;
+        --gold: #ffd93b;
+        --pink: #fe2c55;
+        --radius: 18px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Trebuchet MS", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.5;
+        -webkit-text-size-adjust: 100%;
+        overflow-x: hidden;
+      }
+
+      /* fundo: brilho + grade de hexagonos (leve, sem webgl) */
+      .bg {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(900px 520px at 78% -8%, rgba(55, 226, 107, 0.16), transparent 62%),
+          radial-gradient(760px 420px at 8% 4%, rgba(79, 232, 255, 0.16), transparent 60%),
+          radial-gradient(900px 700px at 50% 108%, rgba(254, 44, 85, 0.12), transparent 66%),
+          linear-gradient(180deg, #071022, #050a15 70%);
+      }
+
+      .bg::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        opacity: 0.16;
+        background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='96' viewBox='0 0 56 96'%3E%3Cg fill='none' stroke='%235aa9ff' stroke-width='1'%3E%3Cpath d='M28 0 L56 16 L56 48 L28 64 L0 48 L0 16 Z'/%3E%3Cpath d='M28 48 L56 64 L56 96 L28 112 L0 96 L0 64 Z'/%3E%3C/g%3E%3C/svg%3E");
+        background-size: 56px 96px;
+      }
+
+      .wrap {
+        position: relative;
+        z-index: 1;
+        width: min(1080px, 100%);
+        margin: 0 auto;
+        padding: 16px clamp(12px, 4vw, 24px) 40px;
+      }
+
+      /* ---------------------------------------------------------------- topo */
+      .top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 14px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(10, 20, 40, 0.72);
+        backdrop-filter: blur(6px);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .brand img {
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        flex: none;
+      }
+
+      .brand b {
+        font-size: clamp(13px, 3.4vw, 15px);
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+      }
+
+      .verified {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        border: 1px solid rgba(79, 232, 255, 0.5);
+        background: rgba(79, 232, 255, 0.12);
+        color: #cdf6ff;
+        font-size: clamp(10px, 2.6vw, 11.5px);
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .verified img {
+        width: 14px;
+        height: 14px;
+        flex: none;
+      }
+
+      /* ------------------------------------------------------------------ hero */
+      .hero {
+        position: relative;
+        margin-top: 18px;
+        padding: clamp(20px, 5vw, 40px) clamp(14px, 4vw, 34px);
+        border: 1px solid var(--line);
+        border-radius: 26px;
+        overflow: hidden;
+        background: linear-gradient(180deg, rgba(16, 30, 60, 0.9), rgba(8, 16, 32, 0.94));
+      }
+
+      .hero-bg {
+        position: absolute;
+        inset: 0;
+        background: url("./assets/landing/shot-bg.webp") center / cover no-repeat;
+        opacity: 0.3;
+        pointer-events: none;
+      }
+
+      .hero > * {
+        position: relative;
+        z-index: 1;
+      }
+
+      .kicker {
+        margin: 0 0 8px;
+        font-size: clamp(10px, 2.7vw, 12px);
+        font-weight: 800;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--neon-2);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(32px, 11vw, 68px);
+        line-height: 0.95;
+        letter-spacing: -0.01em;
+        text-shadow: 0 0 26px rgba(55, 226, 107, 0.35);
+      }
+
+      h1 span {
+        display: block;
+        color: var(--neon);
+      }
+
+      .lead {
+        margin: 14px 0 0;
+        max-width: 62ch;
+        font-size: clamp(14px, 3.7vw, 17px);
+        color: #cfe3ff;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 18px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .chips li {
+        padding: 6px 11px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: rgba(6, 14, 28, 0.7);
+        font-size: clamp(11px, 2.9vw, 12.5px);
+        color: #cfe6ff;
+        white-space: nowrap;
+      }
+
+      /* ------------------------------------------------------------------ botoes */
+      .actions {
+        display: grid;
+        gap: 10px;
+        margin-top: 22px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 54px;
+        padding: 14px 18px;
+        border-radius: 16px;
+        border: 2px solid transparent;
+        font-size: clamp(14px, 3.8vw, 17px);
+        font-weight: 800;
+        letter-spacing: 0.01em;
+        text-decoration: none;
+        cursor: pointer;
+        transition: transform 0.12s ease, filter 0.12s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .btn:active {
+        transform: translateY(2px);
+      }
+
+      .btn svg {
+        width: 20px;
+        height: 20px;
+        flex: none;
+      }
+
+      .btn--main {
+        background: linear-gradient(180deg, #46ef7a, #16a544);
+        border-color: #0b6f2c;
+        color: #04220d;
+        box-shadow: 0 12px 30px rgba(22, 165, 68, 0.35);
+      }
+
+      .btn--mirror {
+        background: linear-gradient(180deg, #1d3a6b, #12264a);
+        border-color: rgba(120, 200, 255, 0.45);
+        color: #dcecff;
+      }
+
+      .btn--ghost {
+        background: transparent;
+        border-color: var(--line);
+        color: #bcd8fb;
+        font-weight: 700;
+        min-height: 48px;
+      }
+
+      .meta {
+        margin: 14px 0 0;
+        font-size: clamp(11px, 2.9vw, 12.5px);
+        color: var(--muted);
+        word-break: break-word;
+      }
+
+      .meta code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.95em;
+        color: #bfe4ff;
+      }
+
+      /* ------------------------------------------------------------------ titulos */
+      h2 {
+        margin: 0 0 4px;
+        font-size: clamp(19px, 5.2vw, 28px);
+      }
+
+      .sub {
+        margin: 0 0 18px;
+        color: var(--muted);
+        font-size: clamp(12.5px, 3.3vw, 15px);
+      }
+
+      section.block {
+        margin-top: clamp(26px, 6vw, 46px);
+      }
+
+      /* ------------------------------------------------------------------ print */
+      .shot {
+        margin-top: 20px;
+        display: grid;
+        gap: 14px;
+        justify-items: center;
+      }
+
+      .phone {
+        width: min(100%, 560px);
+        padding: 10px;
+        border-radius: 26px;
+        border: 1px solid rgba(120, 200, 255, 0.35);
+        background: linear-gradient(180deg, #0d1a33, #060d1c);
+        box-shadow: 0 26px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+      }
+
+      .phone img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 18px;
+        border: 1px solid rgba(0, 0, 0, 0.5);
+      }
+
+      .caption {
+        font-size: clamp(11px, 2.9vw, 12.5px);
+        color: var(--muted);
+        text-align: center;
+      }
+
+      /* ------------------------------------------------------------------ passos */
+      .steps {
+        display: grid;
+        gap: 10px;
+        counter-reset: step;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .steps li {
+        position: relative;
+        display: grid;
+        grid-template-columns: 36px 1fr;
+        gap: 12px;
+        align-items: start;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: rgba(10, 20, 40, 0.78);
+      }
+
+      .steps li::before {
+        counter-increment: step;
+        content: counter(step);
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        background: linear-gradient(180deg, #1f4b8c, #10294f);
+        border: 1px solid rgba(120, 200, 255, 0.45);
+        color: #d8ecff;
+        font-weight: 900;
+        font-size: 15px;
+      }
+
+      .steps b {
+        display: block;
+        font-size: clamp(13.5px, 3.6vw, 15.5px);
+      }
+
+      .steps span {
+        display: block;
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: clamp(12px, 3.2vw, 13.5px);
+      }
+
+      .warn {
+        margin-top: 12px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 1px dashed rgba(255, 217, 59, 0.5);
+        background: rgba(255, 217, 59, 0.08);
+        color: #ffeeb5;
+        font-size: clamp(12px, 3.2vw, 13.5px);
+      }
+
+      /* ------------------------------------------------------------------ novidades */
+      .news {
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        background: linear-gradient(180deg, rgba(13, 26, 51, 0.92), rgba(8, 15, 30, 0.94));
+        overflow: hidden;
+      }
+
+      .news-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(6, 13, 28, 0.6);
+      }
+
+      .news-head b {
+        font-size: clamp(13.5px, 3.6vw, 16px);
+      }
+
+      .tag {
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: clamp(10px, 2.6vw, 11.5px);
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        border: 1px solid rgba(55, 226, 107, 0.5);
+        background: rgba(55, 226, 107, 0.12);
+        color: #b8ffcf;
+        white-space: nowrap;
+      }
+
+      .news ul {
+        margin: 0;
+        padding: 14px 16px 16px 34px;
+        display: grid;
+        gap: 8px;
+      }
+
+      .news li {
+        font-size: clamp(12.5px, 3.3vw, 14.5px);
+        color: #dbeaff;
+      }
+
+      .news li b {
+        color: #fff;
+      }
+
+      /* ------------------------------------------------------------------ recursos */
+      .grid {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: rgba(10, 20, 40, 0.78);
+      }
+
+      .card h3 {
+        margin: 0 0 4px;
+        font-size: clamp(13.5px, 3.5vw, 15.5px);
+      }
+
+      .card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: clamp(12px, 3.1vw, 13.5px);
+      }
+
+      /* ------------------------------------------------------------------ criador */
+      .creator {
+        display: grid;
+        gap: 14px;
+        padding: clamp(16px, 4vw, 26px);
+        border: 1px solid rgba(79, 232, 255, 0.35);
+        border-radius: 22px;
+        background: linear-gradient(180deg, rgba(12, 32, 58, 0.92), rgba(7, 14, 28, 0.95));
+      }
+
+      .creator-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .creator-row img.badge {
+        width: clamp(38px, 10vw, 52px);
+        height: clamp(38px, 10vw, 52px);
+        flex: none;
+      }
+
+      .creator-row .who {
+        min-width: 0;
+      }
+
+      .creator-row .who b {
+        display: block;
+        font-size: clamp(16px, 4.6vw, 22px);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .creator-row .who span {
+        display: block;
+        color: var(--muted);
+        font-size: clamp(11.5px, 3.1vw, 13px);
+      }
+
+      .tiktok {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 13px 18px;
+        border-radius: 16px;
+        border: 2px solid rgba(254, 44, 85, 0.6);
+        background: linear-gradient(180deg, #2a0d19, #14060c);
+        color: #ffd7e1;
+        font-weight: 800;
+        font-size: clamp(13.5px, 3.6vw, 15.5px);
+        text-decoration: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .tiktok svg {
+        width: 20px;
+        height: 20px;
+        flex: none;
+      }
+
+      .tiktok small {
+        display: block;
+        font-weight: 700;
+        font-size: 11px;
+        color: #8fe9f5;
+      }
+
+      /* ------------------------------------------------------------------ rodape */
+      footer {
+        margin-top: 30px;
+        padding: 18px 4px 8px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: clamp(11px, 2.9vw, 12.5px);
+        display: grid;
+        gap: 8px;
+        text-align: center;
+      }
+
+      footer a {
+        color: #9fe8ff;
+      }
+
+      /* ------------------------------------------------------------------ responsivo */
+      @media (min-width: 620px) {
+        .actions {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .actions .btn--main {
+          grid-column: 1 / -1;
+        }
+
+        .grid {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .creator {
+          grid-template-columns: 1fr auto;
+          align-items: center;
+        }
+
+        .creator-row {
+          grid-column: 1;
+        }
+
+        .creator .tiktok {
+          grid-column: 2;
+          justify-self: end;
+        }
+      }
+
+      @media (min-width: 900px) {
+        .grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .btn {
+          transition: none;
+        }
+      }
+
+      /* ============ NATAL: neve, pisca-pisca, contagem e botao animado ============ */
+      .snow {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      .wrap {
+        z-index: 2;
+        padding-left: clamp(16px, 4.5vw, 26px);
+        padding-right: clamp(16px, 4.5vw, 26px);
+      }
+
+      /* pisca-pisca nas duas laterais */
+      .lights {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        width: 12px;
+        z-index: 2;
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-around;
+        padding: 10px 0;
+      }
+      .lights--l { left: 0; }
+      .lights--r { right: 0; }
+      .lights i {
+        display: block;
+        width: 10px;
+        height: 10px;
+        margin: 0 auto;
+        border-radius: 50%;
+        background: currentColor;
+        box-shadow: 0 0 8px currentColor, 0 0 18px currentColor;
+        opacity: 0.22;
+        animation: xmasBlink 1.5s ease-in-out infinite;
+      }
+      @keyframes xmasBlink {
+        0%, 100% { opacity: 0.22; transform: scale(0.9); }
+        50% { opacity: 1; transform: scale(1.15); }
+      }
+
+      /* TikTok no topo (foto + selo, abre o TikTok ao tocar) */
+      .tt-top {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        min-height: 44px;
+        padding: 4px 12px 4px 4px;
+        border-radius: 999px;
+        border: 1px solid rgba(254, 44, 85, 0.55);
+        background: linear-gradient(180deg, rgba(42, 13, 25, 0.92), rgba(20, 6, 12, 0.92));
+        color: #ffd7e1;
+        text-decoration: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .tt-top:active { transform: scale(0.98); }
+      .tt-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex: none;
+        border: 2px solid #fe2c55;
+        background: #1a0a12;
+      }
+      .tt-text { display: grid; line-height: 1.1; }
+      .tt-text b { font-size: clamp(11px, 2.9vw, 13px); color: #ffffff; }
+      .tt-text small { font-size: clamp(9px, 2.4vw, 11px); color: #8fe9f5; }
+      .tt-top .verified { padding: 2px 7px; font-size: clamp(9px, 2.2vw, 10.5px); }
+
+      /* contagem regressiva para o ano novo */
+      .newyear {
+        margin: 20px 0 0;
+        padding: 14px;
+        border-radius: 18px;
+        border: 1px solid rgba(120, 200, 255, 0.3);
+        background: linear-gradient(180deg, rgba(10, 26, 52, 0.9), rgba(6, 14, 28, 0.92));
+        text-align: center;
+      }
+      .newyear-title {
+        margin: 0 0 10px;
+        font-size: clamp(11px, 2.8vw, 13px);
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--neon-2);
+      }
+      .count {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .count-cell {
+        display: grid;
+        gap: 2px;
+        padding: 8px 4px;
+        border-radius: 12px;
+        border: 1px solid rgba(120, 200, 255, 0.22);
+        background: rgba(4, 12, 26, 0.8);
+      }
+      .count-cell b {
+        font-size: clamp(20px, 6.4vw, 30px);
+        font-variant-numeric: tabular-nums;
+        color: #eaf5ff;
+        line-height: 1;
+      }
+      .count-cell small {
+        font-size: clamp(9px, 2.2vw, 10.5px);
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+      .newyear-note {
+        margin: 10px 0 0;
+        font-size: clamp(10.5px, 2.6vw, 12px);
+        color: var(--muted);
+      }
+      .newyear.is-party .count-cell b { color: var(--neon); }
+
+      /* botao de baixar animado: pulso, brilho passando e seta balancando */
+      .btn--main {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        animation: dlPulse 2.2s ease-in-out infinite;
+      }
+      .btn--main::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(115deg, transparent 34%, rgba(255, 255, 255, 0.45) 50%, transparent 66%);
+        transform: translateX(-130%);
+        animation: dlShine 2.4s linear infinite;
+        pointer-events: none;
+      }
+      .btn--main svg { animation: dlBob 1.4s ease-in-out infinite; }
+      @keyframes dlPulse {
+        0%, 100% { box-shadow: 0 12px 30px rgba(22, 165, 68, 0.5), 0 0 0 0 rgba(55, 226, 107, 0.6); }
+        50% { box-shadow: 0 12px 34px rgba(22, 165, 68, 0.6), 0 0 0 12px rgba(55, 226, 107, 0); }
+      }
+      @keyframes dlShine {
+        0% { transform: translateX(-130%); }
+        65%, 100% { transform: translateX(130%); }
+      }
+      @keyframes dlBob {
+        0%, 100% { transform: translateY(-2px); }
+        50% { transform: translateY(3px); }
+      }
+
+      @media (max-width: 560px) {
+        .top { border-radius: 22px; }
+      }
+      @media (max-width: 520px) {
+        .lights { width: 9px; }
+        .lights i { width: 8px; height: 8px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .lights i, .btn--main, .btn--main::after, .btn--main svg { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg" aria-hidden="true"></div>
+    <canvas id="snow" class="snow" aria-hidden="true"></canvas>
+    <div class="lights lights--l" aria-hidden="true"></div>
+    <div class="lights lights--r" aria-hidden="true"></div>
+
+    <div class="wrap">
+      <!-- ============================== topo ============================== -->
+      <header class="top">
+        <span class="brand">
+          <img src="./icons/icon-192.png" alt="" width="26" height="26" />
+          <b>Vermes Arena</b>
+        </span>
+        <a
+          class="tt-top tiktok"
+          href="https://www.tiktok.com/@bloxburg.brasil"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Abrir o TikTok de Wemerson Aguiar (@bloxburg.brasil)"
+        >
+          <img
+            class="tt-avatar"
+            src="./assets/landing/avatar.webp"
+            alt="Foto de perfil de Wemerson Aguiar"
+            width="34"
+            height="34"
+          />
+          <span class="tt-text">
+            <b>Wemerson Aguiar</b>
+            <small>@bloxburg.brasil</small>
+          </span>
+          <span class="verified">
+            <img src="./assets/landing/badge.png" alt="" width="14" height="14" />
+            Verificado
+          </span>
+        </a>
+      </header>
+
+      <!-- ============================== hero ============================== -->
+      <section class="hero">
+        <div class="hero-bg" aria-hidden="true"></div>
+        <p class="kicker">Jogo de cobras online</p>
+        <h1>Vermes<span>Arena</span></h1>
+        <p class="lead">
+          Coma, cresça e seja o maior. Jogue sozinho contra os bots ou entre numa sala
+          <b>ONLINE</b> com até 4 jogadores na mesma arena — direto no Android ou no navegador.
+        </p>
+
+        <ul class="chips">
+          <li>Android</li>
+          <li>Grátis</li>
+          <li>Modo ONLINE até 4 jogadores</li>
+          <li>Funciona offline</li>
+          <li>Chat global</li>
+        </ul>
+
+        <div class="newyear" id="newyear" aria-live="polite">
+          <p class="newyear-title">Contagem regressiva para o Ano Novo</p>
+          <div class="count" id="cd-count" role="timer" aria-label="Tempo restante para o ano novo">
+            <span class="count-cell"><b id="cd-d">00</b><small>dias</small></span>
+            <span class="count-cell"><b id="cd-h">00</b><small>horas</small></span>
+            <span class="count-cell"><b id="cd-m">00</b><small>min</small></span>
+            <span class="count-cell"><b id="cd-s">00</b><small>seg</small></span>
+          </div>
+          <p class="newyear-note" id="cd-note">Falta pouco para o Ano Novo.</p>
+        </div>
+
+        <div class="actions">
+          <a class="btn btn--main" href="https://skzixekfwj.secvibecloud.com/vermes-arena.apk" download>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12" />
+              <path d="M7 11l5 5 5-5" />
+              <path d="M4 21h16" />
+            </svg>
+            Baixar APK para Android
+          </a>
+          <a class="btn btn--mirror" href="https://skzixekfwj.secvibecloud.com/hybrid-lb-badge-test.apk" download>
+            Espelho de download
+          </a>
+          <a class="btn btn--ghost" href="./index.html">Jogar no navegador</a>
+        </div>
+
+        <p class="meta">
+          APK 3,93 MB &middot; versão 1.0.2 &middot; atualizado em 31/12/2026 &middot;
+          SHA-256 <code>09d2680e52ba1f5f43f27d8c1a131b51476bbdd581fafa0d1bbe845d828a5b77</code>
+        </p>
+      </section>
+
+      <!-- ============================== print ============================== -->
+      <section class="shot">
+        <div class="phone">
+          <img
+            src="./assets/landing/shot-game.webp"
+            alt="Partida do Vermes Arena: cobra verde neon, arena com guloseimas, placar dos melhores jogadores, radar e botão SPEED"
+            width="980"
+            height="441"
+            loading="lazy"
+          />
+        </div>
+        <p class="caption">Partida real no celular: placar, missão, radar, habilidades e SPEED.</p>
+      </section>
+
+      <!-- ============================== como instalar ============================== -->
+      <section class="block">
+        <h2>Como instalar no Android</h2>
+        <p class="sub">Leva menos de um minuto. O arquivo vem direto do servidor do jogo.</p>
+
+        <ol class="steps">
+          <li>
+            <div>
+              <b>Toque em “Baixar APK para Android”</b>
+              <span>O arquivo <code>vermes-arena.apk</code> vai para a pasta Downloads do celular.</span>
+            </div>
+          </li>
+          <li>
+            <div>
+              <b>Permita instalar de fontes desconhecidas</b>
+              <span>Quando o Android avisar, toque em Configurações e ligue a permissão para o Chrome (ou para o app Arquivos).</span>
+            </div>
+          </li>
+          <li>
+            <div>
+              <b>Instale o aplicativo</b>
+              <span>Abra o arquivo baixado e toque em Instalar. O jogo abre na tela cheia, sem barra de navegador.</span>
+            </div>
+          </li>
+          <li>
+            <div>
+              <b>Entre e jogue</b>
+              <span>Escolha o apelido e a skin. Para jogar com amigos: <b>ONLINE</b> &gt; <b>Criar sala</b> e passe o código de 6 letras para eles.</span>
+            </div>
+          </li>
+        </ol>
+
+        <p class="warn">
+          <b>Atenção:</b> se já existe uma versão antiga do jogo instalada, desinstale antes de
+          instalar esta. O pacote foi assinado com uma chave nova e o Android recusa atualizar por
+          cima. Desinstalar apaga moedas, skins e recorde que ficam guardados no aparelho.
+          Os dois celulares precisam estar na mesma versão para jogar ONLINE.
+        </p>
+      </section>
+
+      <!-- ============================== novidades ============================== -->
+      <section class="block">
+        <h2>Última atualização</h2>
+        <p class="sub">O que mudou nesta versão.</p>
+
+        <div class="news">
+          <div class="news-head">
+            <b>Versão 1.0.2 &middot; 31/12/2026</b>
+            <span class="tag">Novo</span>
+          </div>
+          <ul>
+            <li><b>Modo ONLINE corrigido:</b> quem entra pela sala agora aparece na arena. Antes entrava na lista e não aparecia no mapa.</li>
+            <li><b>Movimento suave:</b> passo fixo de 60 Hz e interpolação dos jogadores remotos, sem travadas e sem teleportes.</li>
+            <li><b>Colisão por varredura:</b> a cobra não atravessa mais o corpo das outras, mesmo em queda de quadro.</li>
+            <li><b>Início do online:</b> cada jogador nasce em um ponto livre e é afastado nos primeiros segundos para não morrer sem encostar em nada.</li>
+            <li><b>Botão DIAG:</b> mostra o estado real da conexão, a lista de jogadores e se o verme do amigo entrou na arena.</li>
+            <li><b>HUD:</b> placar compacto com botão de fechar, RADAR, SPEED, Ima, x2, Zoom, missão no topo e selo verificado na sua linha.</li>
+            <li><b>Digitação corrigida:</b> as teclas W, A, S e D não são mais engolidas nos campos de apelido e do chat.</li>
+            <li><b>Chat global</b> com emojis e figurinhas, <b>painel ADM</b> flutuante e arrastável e <b>selo de dono</b> no perfil.</li>
+            <li><b>Online:</b> skins, efeitos, rostos e pontuação sincronizados entre todos os jogadores da sala.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ============================== recursos ============================== -->
+      <section class="block">
+        <h2>O que tem no jogo</h2>
+        <p class="sub">Todos os recursos já funcionando.</p>
+
+        <div class="grid">
+          <article class="card">
+            <h3>ONLINE multiplayer</h3>
+            <p>Crie uma sala, passe o código de 6 letras e jogue com até 4 pessoas na mesma arena, em redes diferentes.</p>
+          </article>
+          <article class="card">
+            <h3>16 skins, 11 efeitos, 6 rostos</h3>
+            <p>Personalize a cobra e a cabeça. Compre com as moedas e envie seu visual para os amigos verem.</p>
+          </article>
+          <article class="card">
+            <h3>Chat global</h3>
+            <p>Converse com todo mundo que estiver no jogo, com emojis e figurinhas.</p>
+          </article>
+          <article class="card">
+            <h3>Moedas, nível e missões</h3>
+            <p>Coma guloseimas, suba de nível e complete missões para ganhar recompensas diárias.</p>
+          </article>
+          <article class="card">
+            <h3>Loja, ranking e poder de fogo</h3>
+            <p>Ímã, multiplicador x2, zoom, turbo (SPEED) e o ranking dos melhores jogadores da arena.</p>
+          </article>
+          <article class="card">
+            <h3>Painel ADM e selo</h3>
+            <p>Controles de administrador com senha e selo de verificado para o criador do jogo.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============================== criador ============================== -->
+      <section class="block">
+        <div class="creator">
+          <div class="creator-row">
+            <img class="badge" src="./assets/landing/badge.png" alt="Selo de verificado" width="52" height="52" />
+            <span class="who">
+              <b>Wemerson Aguiar</b>
+              <span>Criador do Vermes Arena</span>
+            </span>
+          </div>
+
+          <a class="tiktok" href="https://www.tiktok.com/@bloxburg.brasil" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <circle cx="12" cy="16" r="5" />
+              <path d="M15.5 3h2.2a5.6 5.6 0 0 0 3.3 4.7V10a7.8 7.8 0 0 1-3.3-1v6.5a7 7 0 1 1-7-7c.4 0 .8 0 1.1.1v2.6a4.3 4.3 0 1 0 3.7 4.2V3z" />
+            </svg>
+            <span>
+              Siga no TikTok
+              <small>@bloxburg.brasil</small>
+            </span>
+          </a>
+        </div>
+      </section>
+
+      <!-- ============================== rodape ============================== -->
+      <footer>
+        <span>Vermes Arena 1.0.2 &middot; criado por Wemerson Aguiar</span>
+        <span>
+          <a href="https://www.tiktok.com/@bloxburg.brasil" target="_blank" rel="noopener noreferrer">TikTok @bloxburg.brasil</a>
+          &middot;
+          <a href="./index.html">Jogar no navegador</a>
+        </span>
+        <span>Esta página é atualizada a cada nova versão do jogo.</span>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        'use strict';
+        var reduce = false;
+        try {
+          reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        } catch (e) {}
+
+        /* ------------------------- pisca-pisca nas laterais ------------------------ */
+        try {
+          var cores = ['#ff4b4b', '#ffd93b', '#37e26b', '#4fe8ff', '#ff7be5', '#ffffff'];
+          var lados = document.querySelectorAll('.lights');
+          for (var si = 0; si < lados.length; si++) {
+            var caixa = lados[si];
+            for (var i = 0; i < 18; i++) {
+              var lamp = document.createElement('i');
+              lamp.style.color = cores[(i + si) % cores.length];
+              lamp.style.animationDelay = (i * 0.13 + si * 0.21).toFixed(2) + 's';
+              lamp.style.animationDuration = (1.1 + (i % 5) * 0.18).toFixed(2) + 's';
+              caixa.appendChild(lamp);
+            }
+          }
+        } catch (e) {}
+
+        /* --------------------- contagem regressiva para o ano novo ------------------ */
+        try {
+          var ano = new Date().getFullYear() + 1;
+          var alvo = new Date(ano, 0, 1, 0, 0, 0).getTime();
+          var elD = document.getElementById('cd-d');
+          var elH = document.getElementById('cd-h');
+          var elM = document.getElementById('cd-m');
+          var elS = document.getElementById('cd-s');
+          var note = document.getElementById('cd-note');
+          var box = document.getElementById('newyear');
+          var timer = null;
+
+          function p2(n) {
+            return n < 10 ? '0' + n : String(n);
+          }
+
+          function tick() {
+            var ms = alvo - Date.now();
+            if (ms <= 0) {
+              if (elD) elD.textContent = '00';
+              if (elH) elH.textContent = '00';
+              if (elM) elM.textContent = '00';
+              if (elS) elS.textContent = '00';
+              if (note) note.textContent = 'Feliz Ano Novo! Aproveite o jogo.';
+              if (box) box.classList.add('is-party');
+              if (timer) clearInterval(timer);
+              return;
+            }
+            var total = Math.floor(ms / 1000);
+            var d = Math.floor(total / 86400);
+            var h = Math.floor((total % 86400) / 3600);
+            var m = Math.floor((total % 3600) / 60);
+            var s = total % 60;
+            if (elD) elD.textContent = p2(d);
+            if (elH) elH.textContent = p2(h);
+            if (elM) elM.textContent = p2(m);
+            if (elS) elS.textContent = p2(s);
+            if (note) {
+              note.textContent =
+                d > 200
+                  ? 'Contagem para o proximo Ano Novo.'
+                  : 'Falta pouco para o Ano Novo de ' + ano + ' — e vem atualização nova do jogo.';
+            }
+          }
+
+          tick();
+          timer = setInterval(tick, 1000);
+        } catch (e) {}
+
+        /* --------------------------------- neve ---------------------------------- */
+        try {
+          var cv = document.getElementById('snow');
+          if (cv && cv.getContext) {
+            var ctx = cv.getContext('2d');
+            var flocos = [];
+            var W = 0;
+            var H = 0;
+
+            var medir = function () {
+              W = cv.clientWidth || window.innerWidth;
+              H = cv.clientHeight || window.innerHeight;
+              var dpr = Math.min(2, window.devicePixelRatio || 1);
+              cv.width = Math.round(W * dpr);
+              cv.height = Math.round(H * dpr);
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            };
+
+            var criar = function () {
+              var q = Math.max(18, Math.min(90, Math.round((W * H) / 15000)));
+              flocos = [];
+              for (var i = 0; i < q; i++) {
+                flocos.push({
+                  x: Math.random() * W,
+                  y: Math.random() * H,
+                  r: 0.8 + Math.random() * 1.9,
+                  vy: 14 + Math.random() * 38,
+                  vx: -10 + Math.random() * 20,
+                  f: Math.random() * Math.PI * 2,
+                  a: 0.35 + Math.random() * 0.5,
+                });
+              }
+            };
+
+            var desenhar = function () {
+              ctx.clearRect(0, 0, W, H);
+              for (var i = 0; i < flocos.length; i++) {
+                var p = flocos[i];
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255,255,255,' + p.a.toFixed(2) + ')';
+                ctx.fill();
+              }
+            };
+
+            medir();
+            criar();
+
+            if (reduce) {
+              desenhar();
+            } else {
+              var ultimo = 0;
+              var passo = function (ts) {
+                var dt = ultimo ? Math.min(0.05, (ts - ultimo) / 1000) : 0.016;
+                ultimo = ts;
+                for (var i = 0; i < flocos.length; i++) {
+                  var p = flocos[i];
+                  p.f += dt * 1.4;
+                  p.y += p.vy * dt;
+                  p.x += (p.vx + Math.sin(p.f) * 16) * dt;
+                  if (p.y > H + 4) {
+                    p.y = -6;
+                    p.x = Math.random() * W;
+                  }
+                  if (p.x < -6) p.x = W + 4;
+                  if (p.x > W + 6) p.x = -4;
+                }
+                desenhar();
+                window.requestAnimationFrame(passo);
+              };
+              window.requestAnimationFrame(passo);
+            }
+
+            window.addEventListener('resize', function () {
+              medir();
+              criar();
+              if (reduce) desenhar();
+            });
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </body>
+</html>
